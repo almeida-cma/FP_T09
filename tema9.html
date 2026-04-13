@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Interativo - Conceitos Básicos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #eee;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #ffd700, #ff6b6b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            margin-top: 10px;
+            color: #aaa;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ffd700;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 12px 24px;
+            font-size: 1em;
+            cursor: pointer;
+            border-radius: 10px 10px 0 0;
+            color: #ddd;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 215, 0, 0.3);
+            color: #ffd700;
+        }
+
+        .tab-btn.active {
+            background: #ffd700;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 0 0 20px 20px;
+            padding: 25px;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #ffd700;
+        }
+
+        .card h2 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .card h3 {
+            color: #ffaa00;
+            margin: 15px 0 10px 0;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            border: 1px solid #30363d;
+        }
+
+        .code-header {
+            background: #161b22;
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .code-header span {
+            font-family: monospace;
+            font-size: 0.85em;
+            color: #8b949e;
+        }
+
+        .copy-btn {
+            background: #238636;
+            border: none;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #2ea043;
+        }
+
+        .copy-btn.copied {
+            background: #1f6feb;
+        }
+
+        pre {
+            margin: 0;
+            padding: 15px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #c9d1d9;
+            white-space: pre-wrap;
+            word-break: keep-all;
+        }
+
+        code {
+            font-family: 'Fira Code', 'Consolas', monospace;
+        }
+
+        .info-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .info-list li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: #ffd700;
+        }
+
+        .tip {
+            background: rgba(255, 215, 0, 0.1);
+            border-left: 3px solid #ffd700;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .warning {
+            background: rgba(255, 100, 100, 0.1);
+            border-left: 3px solid #ff6464;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .exercise {
+            background: rgba(255, 215, 0, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .exercise h4 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .tab-btn {
+                padding: 8px 16px;
+                font-size: 0.85em;
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐍 Conceitos Básicos de Python</h1>
+            <p>TEMA 09 - Programação Estruturada | Desenvolvido para Google Colab</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">⬇️ Clique nos botões "Copiar" para obter o código com indentação preservada</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="intro">📖 Introdução</button>
+            <button class="tab-btn" data-tab="variaveis">📦 Variáveis</button>
+            <button class="tab-btn" data-tab="strings">🔤 Strings</button>
+            <button class="tab-btn" data-tab="numeros">🔢 Números</button>
+            <button class="tab-btn" data-tab="exercicios">💪 Exercícios</button>
+            <button class="tab-btn" data-tab="perguntas">❓ Perguntas</button>
+        </div>
+
+        <!-- INTRODUÇÃO -->
+        <div id="intro" class="tab-content active">
+            <div class="card">
+                <h2>📌 Sobre a Linguagem Python</h2>
+                <p>Criada por <strong>Guido van Rossum</strong> nos anos 1990, Python é uma linguagem de <strong>alto nível</strong>, <strong>multiparadigma</strong> e <strong>interpretada</strong>.</p>
+                <br>
+                <ul class="info-list">
+                    <li><strong>Multiplataforma:</strong> Disponível para Windows, Linux, macOS</li>
+                    <li><strong>Versões:</strong> Python 2.7 (descontinuada), 3.4, 3.7, 3.8+</li>
+                    <li><strong>Sintaxe simples:</strong> Usa indentação para delimitar blocos</li>
+                    <li><strong>Modos:</strong> Script (.py) e Interativo (REPL)</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>🎯 Níveis de Linguagem</h2>
+                <ul class="info-list">
+                    <li><strong>Baixo Nível:</strong> Próxima ao hardware (Assembly) - difícil, mas controle total</li>
+                    <li><strong>Médio Nível:</strong> Meio-termo (C, C++) - abstração + controle</li>
+                    <li><strong>Alto Nível:</strong> Próxima à linguagem humana (Python, Java) - fácil, legível</li>
+                </ul>
+                <div class="tip">
+                    <strong>✅ Python é uma linguagem de ALTO NÍVEL!</strong>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🖥️ O que é uma IDE?</h2>
+                <p><strong>IDE (Integrated Development Environment)</strong> é um software que reúne ferramentas para programar: editor de código, depurador, terminal, etc.</p>
+                <p><strong>Exemplos:</strong> PyCharm, VS Code, IDLE, Atom</p>
+                
+                <h3>IDLE vs Interpretador via Prompt</h3>
+                <ul class="info-list">
+                    <li><strong>IDLE (Python Shell):</strong> Ambiente interativo (linha a linha)</li>
+                    <li><strong>Prompt de Comando:</strong> Executa scripts completos: <code>python meu_script.py</code></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>📐 Indentação em Python</h2>
+                <p>Em Python, a indentação (espaços ou tabs) <strong>delimita blocos de código</strong>, diferente de outras linguagens que usam chaves {}.</p>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 indentacao.py</span>
+                        <button class="copy-btn" data-code='idade = 30
+if idade >= 18:
+    print("Você é maior de idade.")
+    print("Pode dirigir.")
+print("Esta linha NÃO faz parte do bloco do if")'>Copiar</button>
+                    </div>
+                    <pre><code>idade = 30
+if idade >= 18:
+    print("Você é maior de idade.")
+    print("Pode dirigir.")
+print("Esta linha NÃO faz parte do bloco do if")</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>💬 Comentários em Python</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 comentarios.py</span>
+                        <button class="copy-btn" data-code='# Este é um comentário de linha única
+x = 10  # Comentário ao lado do código
+
+"""
+Este é um comentário
+de múltiplas linhas
+(Docstring)
+"""
+
+print("1- Olá, mundo!", "Valor de x é: ", x) # Mesma linha
+print(f"2- Olá, mundo!\n{x}") # Quebra de linha
+print("3- Olá\nmundo!", "\n", x) # Outra forma'>Copiar</button>
+                    </div>
+                    <pre><code># Este é um comentário de linha única
+x = 10  # Comentário ao lado do código
+
+"""
+Este é um comentário
+de múltiplas linhas
+(Docstring)
+"""
+
+print("1- Olá, mundo!", "Valor de x é: ", x) # Mesma linha
+print(f"2- Olá, mundo!\n{x}") # Quebra de linha
+print("3- Olá\nmundo!", "\n", x) # Outra forma</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🔍 print() e quebra de linha</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 quebra_linha.py</span>
+                        <button class="copy-btn" data-code='print("Olá\nmundo!")  # \n = quebra de linha
+print("Olá mundo!")   # Sem quebra'>Copiar</button>
+                    </div>
+                    <pre><code>print("Olá\nmundo!")  # \n = quebra de linha
+print("Olá mundo!")   # Sem quebra</code></pre>
+                </div>
+                <div class="tip">
+                    <strong>💡 Explicação:</strong> <code>\n</code> é o caractere de quebra de linha. O primeiro print mostra "Olá" na primeira linha e "mundo!" na segunda.
+                </div>
+            </div>
+        </div>
+
+        <!-- VARIÁVEIS -->
+        <div id="variaveis" class="tab-content">
+            <div class="card">
+                <h2>📦 O que são Variáveis?</h2>
+                <p>Variáveis são espaços na memória que armazenam dados para serem usados pelo programa.</p>
+                
+                <h3>Regras para nomes de variáveis:</h3>
+                <ul class="info-list">
+                    <li>Não podem começar com números</li>
+                    <li>Devem começar com letra ou underscore (_)</li>
+                    <li>Case-sensitive: <code>nome</code> é diferente de <code>Nome</code></li>
+                    <li>Use nomes autoexplicativos</li>
+                </ul>
+
+                <h3>Tipos de dados básicos:</h3>
+                <ul class="info-list">
+                    <li><strong>int</strong> - números inteiros (10, -5, 0)</li>
+                    <li><strong>float</strong> - números reais (3.14, -2.5)</li>
+                    <li><strong>str</strong> - strings/texto ("Olá", 'Python')</li>
+                    <li><strong>bool</strong> - booleano (True, False)</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>📝 Exemplo: Declaração e type()</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 variaveis.py</span>
+                        <button class="copy-btn" data-code='# Declaração de variáveis
+cpf = 32485977805
+nome = "Beltrano"
+altura = 1.75
+
+# Mostrando valores
+print(f"CPF: {cpf}")
+print(f"Nome: {nome}")
+print(f"Altura: {altura}")
+
+# Mostrando tipos
+print(f"Tipo do CPF: {type(cpf)}")
+print(f"Tipo do nome: {type(nome)}")
+print(f"Tipo da altura: {type(altura)}")'>Copiar</button>
+                    </div>
+                    <pre><code># Declaração de variáveis
+cpf = 32485977805
+nome = "Beltrano"
+altura = 1.75
+
+# Mostrando valores
+print(f"CPF: {cpf}")
+print(f"Nome: {nome}")
+print(f"Altura: {altura}")
+
+# Mostrando tipos
+print(f"Tipo do CPF: {type(cpf)}")
+print(f"Tipo do nome: {type(nome)}")
+print(f"Tipo da altura: {type(altura)}")</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📥 Input do Usuário</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 input_exemplo.py</span>
+                        <button class="copy-btn" data-code='# Lendo texto (sempre retorna string)
+nome = input("Digite seu nome: ")
+
+# Lendo número inteiro
+idade = int(input("Digite sua idade: "))
+
+# Lendo número real
+altura = float(input("Digite sua altura: "))
+
+print(f"Olá {nome}, você tem {idade} anos e {altura}m de altura.")'>Copiar</button>
+                    </div>
+                    <pre><code># Lendo texto (sempre retorna string)
+nome = input("Digite seu nome: ")
+
+# Lendo número inteiro
+idade = int(input("Digite sua idade: "))
+
+# Lendo número real
+altura = float(input("Digite sua altura: "))
+
+print(f"Olá {nome}, você tem {idade} anos e {altura}m de altura.")</code></pre>
+                </div>
+                <div class="warning">
+                    <strong>⚠️ Importante:</strong> A função input() SEMPRE retorna uma string. Use int() ou float() para converter para números.
+                </div>
+            </div>
+        </div>
+
+        <!-- STRINGS -->
+        <div id="strings" class="tab-content">
+            <div class="card">
+                <h2>🔤 Strings em Python</h2>
+                <p>Strings são sequências de caracteres. Cada caractere tem um índice (posição), começando em <strong>0</strong>.</p>
+                
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 strings_basico.py</span>
+                        <button class="copy-btn" data-code='# Criando strings
+nome = "Beltrano"
+sobrenome = "Silva"
+
+# Concatenação (+)
+nome_completo = nome + " " + sobrenome
+print(nome_completo)
+
+# Repetição (*)
+print(nome * 3)
+
+# Tamanho da string
+print(f"O nome {nome} tem {len(nome)} caracteres")'>Copiar</button>
+                    </div>
+                    <pre><code># Criando strings
+nome = "Beltrano"
+sobrenome = "Silva"
+
+# Concatenação (+)
+nome_completo = nome + " " + sobrenome
+print(nome_completo)
+
+# Repetição (*)
+print(nome * 3)
+
+# Tamanho da string
+print(f"O nome {nome} tem {len(nome)} caracteres")</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🎯 Indexação e Fatiamento (Slicing)</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 fatiamento.py</span>
+                        <button class="copy-btn" data-code='nome = "Beltrano"
+
+# Acessando por índice (começa em 0)
+print(f"Primeira letra: {nome[0]}")   # B
+print(f"Última letra: {nome[-1]}")    # o
+
+# Fatiamento [inicio:fim] (fim não incluso)
+print(f"Primeiras 3 letras: {nome[0:3]}")  # Bel
+print(f"Do índice 2 ao 5: {nome[2:5]}")    # ltr
+
+# Últimos caracteres
+print(f"Últimas 3 letras: {nome[-3:]}")    # ano'>Copiar</button>
+                    </div>
+                    <pre><code>nome = "Beltrano"
+
+# Acessando por índice (começa em 0)
+print(f"Primeira letra: {nome[0]}")   # B
+print(f"Última letra: {nome[-1]}")    # o
+
+# Fatiamento [inicio:fim] (fim não incluso)
+print(f"Primeiras 3 letras: {nome[0:3]}")  # Bel
+print(f"Do índice 2 ao 5: {nome[2:5]}")    # ltr
+
+# Últimos caracteres
+print(f"Últimas 3 letras: {nome[-3:]}")    # ano</code></pre>
+                </div>
+                <div class="tip">
+                    <strong>💡 Dica:</strong> O índice -1 acessa o último caractere, -2 o penúltimo, etc.
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📝 Exemplo completo com strings</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 strings_completo.py</span>
+                        <button class="copy-btn" data-code='# Entrada do usuário
+nome = input("Digite seu nome: ")
+print(f"Bem-vindo(a), {nome}!")
+
+# Mostrando cada caractere
+print("\nCaracteres do seu nome:")
+for i in range(len(nome)):
+    print(f"Posição {i}: {nome[i]}")
+
+# Invertendo a string
+print(f"\nSeu nome invertido: {nome[::-1]}")'>Copiar</button>
+                    </div>
+                    <pre><code># Entrada do usuário
+nome = input("Digite seu nome: ")
+print(f"Bem-vindo(a), {nome}!")
+
+# Mostrando cada caractere
+print("\nCaracteres do seu nome:")
+for i in range(len(nome)):
+    print(f"Posição {i}: {nome[i]}")
+
+# Invertendo a string
+print(f"\nSeu nome invertido: {nome[::-1]}")</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- NÚMEROS -->
+        <div id="numeros" class="tab-content">
+            <div class="card">
+                <h2>🔢 Operações Matemáticas</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 operacoes.py</span>
+                        <button class="copy-btn" data-code='a = 10
+b = 3
+
+print(f"Soma: {a + b}")           # 13
+print(f"Subtração: {a - b}")      # 7
+print(f"Multiplicação: {a * b}")  # 30
+print(f"Divisão: {a / b}")        # 3.333...
+print(f"Divisão inteira: {a // b}") # 3
+print(f"Resto: {a % b}")          # 1
+print(f"Potência: {a ** b}")      # 1000
+
+# Prioridade: parênteses > potência > * / // % > + -
+resultado = (2 + 3) * 4 ** 2
+print(f"(2+3)*4² = {resultado}")  # 5 * 16 = 80'>Copiar</button>
+                    </div>
+                    <pre><code>a = 10
+b = 3
+
+print(f"Soma: {a + b}")           # 13
+print(f"Subtração: {a - b}")      # 7
+print(f"Multiplicação: {a * b}")  # 30
+print(f"Divisão: {a / b}")        # 3.333...
+print(f"Divisão inteira: {a // b}") # 3
+print(f"Resto: {a % b}")          # 1
+print(f"Potência: {a ** b}")      # 1000
+
+# Prioridade: parênteses > potência > * / // % > + -
+resultado = (2 + 3) * 4 ** 2
+print(f"(2+3)*4² = {resultado}")  # 5 * 16 = 80</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📥 Lendo números do usuário</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 ler_numeros.py</span>
+                        <button class="copy-btn" data-code='# Lendo números inteiros
+num1 = int(input("Digite o primeiro número inteiro: "))
+num2 = int(input("Digite o segundo número inteiro: "))
+soma = num1 + num2
+print(f"A soma é: {soma}")
+
+# Lendo números reais (float)
+preco = float(input("Digite o preço do produto: R$ "))
+quantidade = int(input("Digite a quantidade: "))
+total = preco * quantidade
+print(f"Total a pagar: R$ {total:.2f}")'>Copiar</button>
+                    </div>
+                    <pre><code># Lendo números inteiros
+num1 = int(input("Digite o primeiro número inteiro: "))
+num2 = int(input("Digite o segundo número inteiro: "))
+soma = num1 + num2
+print(f"A soma é: {soma}")
+
+# Lendo números reais (float)
+preco = float(input("Digite o preço do produto: R$ "))
+quantidade = int(input("Digite a quantidade: "))
+total = preco * quantidade
+print(f"Total a pagar: R$ {total:.2f}")</code></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>✅ Variáveis Booleanas</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>📄 booleanos.py</span>
+                        <button class="copy-btn" data-code='# Variáveis booleanas
+aprovado = True
+reprovado = False
+
+print(f"Aprovado: {aprovado} - Tipo: {type(aprovado)}")
+print(f"Reprovado: {reprovado} - Tipo: {type(reprovado)}")
+
+# Operadores de comparação retornam booleanos
+x = 10
+y = 20
+print(f"x > y: {x > y}")   # False
+print(f"x < y: {x < y}")   # True
+print(f"x == y: {x == y}") # False'>Copiar</button>
+                    </div>
+                    <pre><code># Variáveis booleanas
+aprovado = True
+reprovado = False
+
+print(f"Aprovado: {aprovado} - Tipo: {type(aprovado)}")
+print(f"Reprovado: {reprovado} - Tipo: {type(reprovado)}")
+
+# Operadores de comparação retornam booleanos
+x = 10
+y = 20
+print(f"x > y: {x > y}")   # False
+print(f"x < y: {x < y}")   # True
+print(f"x == y: {x == y}") # False</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXERCÍCIOS -->
+        <div id="exercicios" class="tab-content">
+            <div class="card">
+                <h2>💪 Exercícios Práticos</h2>
+                <p>Copie cada código para o Google Colab, execute e complete conforme solicitado.</p>
+
+                <div class="exercise">
+                    <h4>Exercício 5: Calculadora de Desconto</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>📄 exercicio5.py</span>
+                            <button class="copy-btn" data-code='# Exercício 5: Calcular desconto
+print("="*40)
+print("CALCULADORA DE DESCONTO")
+print("="*40)
+
+preco_original = float(input("Digite o preço original do produto: R$ "))
+percentual = float(input("Digite o percentual de desconto (%): "))
+
+# Calcule o valor do desconto e o preço final
+valor_desconto = (preco_original * percentual) / 100
+preco_final = preco_original - valor_desconto
+
+print(f"\nDesconto: R$ {valor_desconto:.2f}")
+print(f"Preço final: R$ {preco_final:.2f}")'>Copiar</button>
+                        </div>
+                        <pre><code># Exercício 5: Calcular desconto
+print("="*40)
+print("CALCULADORA DE DESCONTO")
+print("="*40)
+
+preco_original = float(input("Digite o preço original do produto: R$ "))
+percentual = float(input("Digite o percentual de desconto (%): "))
+
+# Calcule o valor do desconto e o preço final
+valor_desconto = (preco_original * percentual) / 100
+preco_final = preco_original - valor_desconto
+
+print(f"\nDesconto: R$ {valor_desconto:.2f}")
+print(f"Preço final: R$ {preco_final:.2f}")</code></pre>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Exercício 6: Conversor Celsius → Fahrenheit</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>📄 exercicio6.py</span>
+                            <button class="copy-btn" data-code='# Exercício 6: Conversor de temperatura
+celsius = float(input("Digite a temperatura em °C: "))
+
+# Calcule Fahrenheit
+fahrenheit = ((celsius * 9) / 5) + 32
+
+print(f"{celsius}°C equivale a {fahrenheit:.1f}°F")'>Copiar</button>
+                        </div>
+                        <pre><code># Exercício 6: Conversor de temperatura
+celsius = float(input("Digite a temperatura em °C: "))
+
+# Calcule Fahrenheit
+fahrenheit = ((celsius * 9) / 5) + 32
+
+print(f"{celsius}°C equivale a {fahrenheit:.1f}°F")</code></pre>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Exercício 7: Notas de 50, 10 e 1</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>📄 exercicio7.py</span>
+                            <button class="copy-btn" data-code='# Exercício 7: Calculadora de notas
+valor = int(input("Digite o valor da conta (inteiro): R$ "))
+
+notas_50 = valor // 50
+resto = valor % 50
+
+notas_10 = resto // 10
+resto = resto % 10
+
+notas_1 = resto
+
+print(f"Para pagar R$ {valor}, você precisa de:")
+print(f"- {notas_50} nota(s) de R$ 50")
+print(f"- {notas_10} nota(s) de R$ 10")
+print(f"- {notas_1} nota(s) de R$ 1")'>Copiar</button>
+                        </div>
+                        <pre><code># Exercício 7: Calculadora de notas
+valor = int(input("Digite o valor da conta (inteiro): R$ "))
+
+notas_50 = valor // 50
+resto = valor % 50
+
+notas_10 = resto // 10
+resto = resto % 10
+
+notas_1 = resto
+
+print(f"Para pagar R$ {valor}, você precisa de:")
+print(f"- {notas_50} nota(s) de R$ 50")
+print(f"- {notas_10} nota(s) de R$ 10")
+print(f"- {notas_1} nota(s) de R$ 1")</code></pre>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Exercício 8: Par ou Ímpar</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>📄 exercicio8.py</span>
+                            <button class="copy-btn" data-code='# Exercício 8: Verificar par ou ímpar
+numero = int(input("Digite um número inteiro: "))
+
+if numero % 2 == 0:
+    print(f"O número {numero} é PAR")
+else:
+    print(f"O número {numero} é ÍMPAR")'>Copiar</button>
+                        </div>
+                        <pre><code># Exercício 8: Verificar par ou ímpar
+numero = int(input("Digite um número inteiro: "))
+
+if numero % 2 == 0:
+    print(f"O número {numero} é PAR")
+else:
+    print(f"O número {numero} é ÍMPAR")</code></pre>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Exercício 9: Troca de Valores (Swap)</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>📄 exercicio9.py</span>
+                            <button class="copy-btn" data-code='# Exercício 9: Trocar valores entre X e Y
+x = input("Digite o valor para X: ")
+y = input("Digite o valor para Y: ")
+
+print(f"Valores originais: X = {x}, Y = {y}")
+
+# Troque os valores (use uma variável temporária)
+temp = x
+x = y
+y = temp
+
+print(f"Valores após troca: X = {x}, Y = {y}")'>Copiar</button>
+                        </div>
+                        <pre><code># Exercício 9: Trocar valores entre X e Y
+x = input("Digite o valor para X: ")
+y = input("Digite o valor para Y: ")
+
+print(f"Valores originais: X = {x}, Y = {y}")
+
+# Troque os valores (use uma variável temporária)
+temp = x
+x = y
+y = temp
+
+print(f"Valores após troca: X = {x}, Y = {y}")</code></pre>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Exercício 10: Letra de Música</h4>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>📄 exercicio10.py</span>
+                            <button class="copy-btn" data-code='# Exercício 10: Exibir frase de uma música
+print("="*40)
+print("MINHA MÚSICA FAVORITA")
+print("="*40)
+
+# Escreva aqui a letra da sua música favorita
+print("""
+[Coração de estudante]
+""")'>Copiar</button>
+                        </div>
+                        <pre><code># Exercício 10: Exibir frase de uma música
+print("="*40)
+print("MINHA MÚSICA FAVORITA")
+print("="*40)
+
+# Escreva aqui a letra da sua música favorita
+print("""
+[Coração de estudante]
+""")</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PERGUNTAS TEÓRICAS -->
+        <div id="perguntas" class="tab-content">
+            <div class="card">
+                <h2>❓ Perguntas para Reflexão</h2>
+                <p>Responda estas perguntas em um documento separado ou como comentários no seu código.</p>
+
+                <ul class="info-list" style="margin-top: 20px;">
+                    <li><strong>1.</strong> Escreva sobre a linguagem Python.</li>
+                    <li><strong>2.</strong> O que significa dizer que uma linguagem é de baixo nível?</li>
+                    <li><strong>3.</strong> O que significa dizer que uma linguagem é de médio nível?</li>
+                    <li><strong>4.</strong> O que significa dizer que uma linguagem é de alto nível?</li>
+                    <li><strong>5.</strong> O Python é uma linguagem de baixo, médio ou alto nível?</li>
+                    <li><strong>6.</strong> O que é uma IDE?</li>
+                    <li><strong>7.</strong> Qual a diferença entre o IDLE (Python Shell) e o interpretador do Python via Prompt de Comando?</li>
+                    <li><strong>8.</strong> Porque usaremos o Atom para ser o interpretador do Python?</li>
+                    <li><strong>9.</strong> O que significa dizer que o que delimita o bloco no Python é a indentação?</li>
+                    <li><strong>10.</strong> Desenvolva um programa que faça aparecer na tela uma frase de uma letra de música. (ver Exercício 10)</li>
+                    <li><strong>11.</strong> Quais são as formas de se fazer comentário no código fonte do Python?</li>
+                    <li><strong>12.</strong> Execute os dois comandos: <code>print("Olá\nmundo!")</code> e <code>print("Olá mundo!")</code>. Explique a diferença entre eles.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>📝 Respostas Rápidas</h2>
+                
+                <div class="tip">
+                    <strong>1. Python:</strong> Linguagem de alto nível, interpretada, criada por Guido van Rossum, com sintaxe simples baseada em indentação.
+                </div>
+                <div class="tip">
+                    <strong>2-5. Níveis:</strong> Python é de <strong>ALTO NÍVEL</strong> - próxima da linguagem humana, fácil de aprender e ler.
+                </div>
+                <div class="tip">
+                    <strong>6. IDE:</strong> Ambiente Integrado de Desenvolvimento - reúne editor, depurador, terminal e outras ferramentas.
+                </div>
+                <div class="tip">
+                    <strong>7. IDLE vs Prompt:</strong> IDLE é interativo (linha a linha); Prompt executa scripts completos de uma vez.
+                </div>
+                <div class="tip">
+                    <strong>8. Atom:</strong> Editor poderoso com plugins, syntax highlighting e integração com Python.
+                </div>
+                <div class="tip">
+                    <strong>9. Indentação:</strong> Em Python, a indentação (espaços) define blocos de código - diferente de {} em C++.
+                </div>
+                <div class="tip">
+                    <strong>11. Comentários:</strong> Linha única: <code>#</code> | Múltiplas linhas: <code>""" texto """</code> ou <code>''' texto '''</code>
+                </div>
+                <div class="tip">
+                    <strong>12. \n:</strong> <code>\n</code> é quebra de linha. <code>print("Olá\nmundo!")</code> exibe "Olá" e "mundo!" em linhas separadas.
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>📚 Material baseado no TEMA 09 - Conceitos Básicos de Python | Fonte: Acervo do autor (2023)</p>
+            <p>💡 Para usar no Google Colab: Copie os códigos com os botões "Copiar" e cole em uma célula de código do Colab</p>
+        </footer>
+    </div>
+
+    <script>
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        const copyBtns = document.querySelectorAll('.copy-btn');
+        
+        copyBtns.forEach(btn => {
+            btn.addEventListener('click', async () => {
+                let codeToCopy = btn.getAttribute('data-code');
+                
+                try {
+                    await navigator.clipboard.writeText(codeToCopy);
+                    
+                    const originalText = btn.textContent;
+                    btn.textContent = '✓ Copiado!';
+                    btn.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.classList.remove('copied');
+                    }, 2000);
+                } catch (err) {
+                    console.error('Erro ao copiar:', err);
+                    btn.textContent = 'Erro!';
+                    setTimeout(() => {
+                        btn.textContent = 'Copiar';
+                    }, 2000);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
